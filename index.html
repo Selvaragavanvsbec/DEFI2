@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexBank — Decentralized Finance</title>
+<meta name="description" content="NexBank - Transfer stablecoins instantly, securely, and without intermediaries. Experience true financial freedom with decentralized banking.">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="locked">
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<canvas id="bg-canvas"></canvas>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-ring"></div><div class="splash-ring"></div><div class="splash-ring"></div><div class="splash-ring"></div>
+  <div class="splash-brand">
+    <div class="splash-icon-wrap">⬡</div>
+    <div class="splash-name">NexBank</div>
+  </div>
+  <div class="splash-greet-wrap" id="greetWrap"></div>
+  <div class="greet-lang-tag"><div class="greet-lang-inner" id="langInner">—</div></div>
+  <div class="splash-hint" id="splashHint">Tap anywhere to enter</div>
+  <div class="splash-progress"><div class="splash-progress-fill" id="splashFill"></div></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><span class="toast-icon" id="tIcon">ℹ</span><span class="toast-msg" id="tMsg"></span></div>
+
+<!-- DASHBOARD BANNER -->
+<div id="db-banner">
+  <div class="db-left">
+    <div class="db-avatar" id="dbAv">U</div>
+    <div><div class="db-name" id="dbNm">User</div><div class="db-status">● Wallet Connected</div></div>
+  </div>
+  <div class="db-right">
+    <div class="db-wallet" id="dbWal">0x...</div>
+    <button class="db-logout" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<!-- AUTH OVERLAY -->
+<div id="auth-overlay">
+  <div class="auth-box">
+    <button class="auth-close" onclick="closeAuth()">✕</button>
+    <div class="auth-tabs">
+      <button class="auth-tab on" data-tab="login" onclick="switchTab('login')">Login</button>
+      <button class="auth-tab" data-tab="register" onclick="switchTab('register')">Register</button>
+    </div>
+    <!-- LOGIN -->
+    <div class="auth-page on" id="p-login">
+      <div class="auth-title">Welcome Back</div>
+      <div class="auth-sub">Sign in to your decentralized banking dashboard</div>
+      <div class="wallet-grid">
+        <button class="wallet-btn" onclick="walletLogin('MetaMask')"><span class="wico">🦊</span>MetaMask</button>
+        <button class="wallet-btn" onclick="walletLogin('Coinbase')"><span class="wico">🔵</span>Coinbase</button>
+        <button class="wallet-btn" onclick="walletLogin('WalletConnect')"><span class="wico">⬡</span>WalletConnect</button>
+        <button class="wallet-btn" onclick="walletLogin('Ledger')"><span class="wico">💎</span>Ledger</button>
+      </div>
+      <div class="divider"><span>or continue with email</span></div>
+      <div class="fg"><label class="fl">Email Address</label><div class="iw"><span class="ii">✉</span><input class="fi" type="email" id="lEmail" placeholder="you@example.com" oninput="ce('lEmail')"></div><div class="fe" id="lEmailE">Enter a valid email address</div></div>
+      <div class="fg"><label class="fl">Password</label><div class="iw"><span class="ii">🔒</span><input class="fi" type="password" id="lPass" placeholder="••••••••••" oninput="ce('lPass')"><button class="it" onclick="tp('lPass',this)">👁</button></div><div class="fe" id="lPassE">Incorrect email or password</div></div>
+      <a href="#" class="fl-link" onclick="switchTab('forgot');return false">Forgot password?</a>
+      <div class="cr"><input type="checkbox" id="rem" checked><label for="rem">Remember me on this device</label></div>
+      <button class="auth-btn" id="lBtn" onclick="doLogin()"><span class="btn-txt">Sign In</span><div class="btn-spin" id="lSpin"></div></button>
+      <div class="auth-foot">No account? <a href="#" onclick="switchTab('register');return false">Register →</a></div>
+    </div>
+    <!-- REGISTER -->
+    <div class="auth-page" id="p-register">
+      <div class="auth-title">Create Account</div>
+      <div class="auth-sub">Join NexBank — take full control of your finances on-chain</div>
+      <div class="fg"><label class="fl">Full Name</label><div class="iw"><span class="ii">👤</span><input class="fi" type="text" id="rName" placeholder="Your full name" oninput="ce('rName')"></div><div class="fe" id="rNameE">Name is required</div></div>
+      <div class="fg"><label class="fl">Email Address</label><div class="iw"><span class="ii">✉</span><input class="fi" type="email" id="rEmail" placeholder="you@example.com" oninput="ce('rEmail')"></div><div class="fe" id="rEmailE">Enter a valid email address</div></div>
+      <div class="fg"><label class="fl">Password</label><div class="iw"><span class="ii">🔒</span><input class="fi" type="password" id="rPass" placeholder="Min 8 characters" oninput="chkStr();ce('rPass')"><button class="it" onclick="tp('rPass',this)">👁</button></div><div class="str-bar"><div class="str-seg" id="ss1"></div><div class="str-seg" id="ss2"></div><div class="str-seg" id="ss3"></div><div class="str-seg" id="ss4"></div></div><div class="str-lbl" id="sLbl"></div><div class="fe" id="rPassE">Password must be at least 8 characters</div></div>
+      <div class="fg"><label class="fl">Confirm Password</label><div class="iw"><span class="ii">🔒</span><input class="fi" type="password" id="rPass2" placeholder="Re-enter password" oninput="ce('rPass2')"></div><div class="fe" id="rPass2E">Passwords do not match</div></div>
+      <div class="cr"><input type="checkbox" id="terms"><label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label></div>
+      <div class="fe" id="termsE">Please accept the terms</div>
+      <button class="auth-btn" id="rBtn" onclick="doReg()"><span class="btn-txt">Create Account</span><div class="btn-spin" id="rSpin"></div></button>
+      <div class="auth-foot">Already have an account? <a href="#" onclick="switchTab('login');return false">Sign in →</a></div>
+    </div>
+    <!-- FORGOT -->
+    <div class="auth-page" id="p-forgot">
+      <div class="auth-title">Reset Password</div>
+      <div class="auth-sub">Enter your email and we'll send a secure reset link to your inbox right away.</div>
+      <div class="fg"><label class="fl">Email Address</label><div class="iw"><span class="ii">✉</span><input class="fi" type="email" id="fEmail" placeholder="you@example.com" oninput="ce('fEmail')"></div><div class="fe" id="fEmailE">Enter a valid email address</div></div>
+      <button class="auth-btn" id="fBtn" onclick="doForgot()"><span class="btn-txt">Send Reset Link</span><div class="btn-spin" id="fSpin"></div></button>
+      <div class="auth-foot">Remembered it? <a href="#" onclick="switchTab('login');return false">Back to login →</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <a href="#" class="logo"><div class="logo-icon">⬡</div>NexBank</a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#transfer">Transfer</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <button class="btn-connect" onclick="openAuth()">Connect Wallet</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge"><div class="dot"></div>Decentralized Finance — Live on Ethereum</div>
+  <h1>Banking<br><span class="serif">Reimagined</span><br>On-Chain</h1>
+  <p class="hero-sub">Transfer stablecoins instantly, securely, and without intermediaries. Experience true financial freedom with NexBank's decentralized platform.</p>
+  <div class="hero-actions">
+    <button class="btn-p" onclick="go('#transfer')">Start Transfer</button>
+    <button class="btn-g" onclick="go('#about')">Learn More</button>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <div class="ti"><span class="tl">Total Volume</span><span class="tv">$2.4B+</span></div><div class="ts">·</div>
+    <div class="ti"><span class="tl">Active Wallets</span><span class="tv">184,200</span></div><div class="ts">·</div>
+    <div class="ti"><span class="tl">Avg. Settlement</span><span class="tv">2.3s</span></div><div class="ts">·</div>
+    <div class="ti"><span class="tl">USDC Price</span><span class="tv">$1.0002</span></div><div class="ts">·</div>
+    <div class="ti"><span class="tl">Uptime</span><span class="tv">99.99%</span></div><div class="ts">·</div>
+    <div class="ti"><span class="tl">Network Fee</span><span class="tv">~$0.03</span></div><div class="ts">·</div>
+    <div class="ti"><span class="tl">Countries</span><span class="tv">180+</span></div><div class="ts">·</div>
+    <div class="ti"><span class="tl">Total Volume</span><span class="tv">$2.4B+</span></div><div class="ts">·</div>
+    <div class="ti"><span class="tl">Active Wallets</span><span class="tv">184,200</span></div><div class="ts">·</div>
+    <div class="ti"><span class="tl">Avg. Settlement</span><span class="tv">2.3s</span></div><div class="ts">·</div>
+    <div class="ti"><span class="tl">USDC Price</span><span class="tv">$1.0002</span></div><div class="ts">·</div>
+    <div class="ti"><span class="tl">Uptime</span><span class="tv">99.99%</span></div><div class="ts">·</div>
+    <div class="ti"><span class="tl">Network Fee</span><span class="tv">~$0.03</span></div><div class="ts">·</div>
+    <div class="ti"><span class="tl">Countries</span><span class="tv">180+</span></div><div class="ts">·</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="sec" id="features">
+  <div class="sec-hd reveal"><div class="sec-tag">Why NexBank</div><h2 class="sec-title">Built for the <span class="ac">decentralized</span> era</h2></div>
+  <div class="fg-grid">
+    <div class="fc reveal"><div class="ficon">🔐<span class="fnum">01</span></div><div class="ftitle">Secure & Safe</div><p class="fdesc">Your funds are protected by battle-tested smart contracts. No central authority can access, freeze, or seize your assets. Full self-custody, always.</p></div>
+    <div class="fc reveal"><div class="ficon">⚡<span class="fnum">02</span></div><div class="ftitle">Instant Transfers</div><p class="fdesc">Send stablecoins to any wallet worldwide within seconds. No bank approvals, compliance windows, or business hours ever required.</p></div>
+    <div class="fc reveal"><div class="ficon">⬡<span class="fnum">03</span></div><div class="ftitle">Stablecoin Native</div><p class="fdesc">All transactions use USDC, USDT, and DAI stablecoins pegged to USD. Eliminate volatility and transact with predictable, stable value.</p></div>
+    <div class="fc reveal"><div class="ficon">💸<span class="fnum">04</span></div><div class="ftitle">Minimal Fees</div><p class="fdesc">Pay a fraction compared to traditional banks. Average transaction cost under $0.05 — keep more of your money with every transfer.</p></div>
+    <div class="fc reveal"><div class="ficon">🌐<span class="fnum">05</span></div><div class="ftitle">Global Access</div><p class="fdesc">Access your funds from anywhere in the world, 24/7/365. No geographic restrictions, no banking hours, no blocked regions.</p></div>
+    <div class="fc reveal"><div class="ficon">🛡️<span class="fnum">06</span></div><div class="ftitle">Privacy First</div><p class="fdesc">Your financial privacy is sovereign. No mandatory KYC, no data sales to third parties, no surveillance of your spending patterns.</p></div>
+  </div>
+</section>
+
+<!-- TRANSFER -->
+<section class="tsec" id="transfer">
+  <div class="transfer-info">
+    <div class="sec-tag reveal">Send Money</div>
+    <h2 class="sec-title reveal">Transfer <span class="ac">stablecoins</span> globally</h2>
+    <p class="tdesc reveal">Move value across borders at near-zero cost. Our non-custodial transfer system ensures your assets go directly from your wallet to the recipient — no middlemen.</p>
+    <div class="tstats reveal">
+      <div><div class="sv">2.3s</div><div class="sl">Avg Speed</div></div>
+      <div><div class="sv">$0.03</div><div class="sl">Avg Fee</div></div>
+      <div><div class="sv">180+</div><div class="sl">Countries</div></div>
+    </div>
+  </div>
+  <div class="tcard reveal">
+    <div class="bal-disp">
+      <div><div class="bal-lbl">Your Balance</div><div class="bal-amt" id="balAmt">$10,000.00</div></div>
+      <div class="bal-cur">USDC</div>
+    </div>
+    <div class="fgp"><label class="flbl">Recipient Wallet Address</label><input class="finp" type="text" placeholder="0x1a2b3c4d5e6f..."></div>
+    <div class="fgp"><label class="flbl">Amount (USDC)</label><div class="amw"><input class="finp" type="number" placeholder="0.00" id="sendAmt" oninput="updBal()"><span class="amsuf">USDC</span></div></div>
+    <div class="fgp"><label class="flbl">Note (Optional)</label><input class="finp" type="text" placeholder="Payment for..."></div>
+    <button class="sbtn" onclick="reqLogin()">Send Transfer</button>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="sec" id="about">
+  <div class="reveal"><div class="sec-tag">About NexBank</div><h2 class="sec-title">The future of <span class="ac">open</span> finance</h2></div>
+  <div class="abgrid">
+    <div class="abtxt reveal">
+      <p>NexBank is a revolutionary decentralized banking platform that leverages blockchain technology to provide secure, instant, and low-cost financial services to anyone on the planet.</p>
+      <p>Built on the principles of decentralization, radical transparency, and user empowerment — we're creating a new paradigm in digital finance. No banks. No bureaucracy. Just open, permissionless access to global money rails.</p>
+      <p>Our smart contract architecture is fully audited. All code is open-source and verifiable. Your funds are held in non-custodial wallets — we never touch your assets.</p>
+    </div>
+    <div class="pillars reveal">
+      <div class="pill"><div class="pico">🔓</div><div class="ptitle">Open Source</div><p class="pdesc">Every line of code is public and auditable on GitHub.</p></div>
+      <div class="pill"><div class="pico">⚖️</div><div class="ptitle">Transparent</div><p class="pdesc">All transactions are publicly verifiable on-chain.</p></div>
+      <div class="pill"><div class="pico">🗳️</div><div class="ptitle">Community Governed</div><p class="pdesc">NEX token holders vote on all protocol decisions.</p></div>
+      <div class="pill"><div class="pico">🛡️</div><div class="ptitle">Audited</div><p class="pdesc">Security audits by Trail of Bits and OpenZeppelin.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fbrand">⬡ NexBank</div>
+  <div class="flinks"><a href="#">Docs</a><a href="#">GitHub</a><a href="#">Audit Reports</a><a href="#">Privacy</a><a href="#">Terms</a></div>
+  <div class="fcopy">© 2025 NexBank. Powered by Blockchain Technology.</div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
